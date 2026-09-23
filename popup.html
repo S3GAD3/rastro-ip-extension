@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RASTRO · IP</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="system-header">
+    <img src="assets/rastro-logo.jpg" alt="RASTRO — Kit de investigación de fuentes abiertas">
+    <div class="module-id">
+      <strong>RASTRO · IP</strong>
+      <span><i></i>MÓDULO OPERATIVO</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="search-panel">
+      <div class="eyebrow">INVESTIGACIÓN DE INFRAESTRUCTURA</div>
+      <h1>ANÁLISIS DE DIRECCIÓN IP</h1>
+      <p class="intro">Introduce una IPv4 o IPv6. La extensión correlaciona red, ASN, registro, DNS inverso y contactos de abuso sin necesidad de claves API.</p>
+      <form id="searchForm" autocomplete="off">
+        <label for="ipInput">Dirección IP investigada</label>
+        <div class="input-row">
+          <input id="ipInput" type="text" inputmode="text" spellcheck="false" placeholder="Ej.: 8.8.8.8 o 2001:4860:4860::8888" aria-describedby="inputHelp">
+          <button id="pasteBtn" class="btn secondary" type="button" title="Pegar desde el portapapeles">PEGAR</button>
+          <button id="analyzeBtn" class="btn primary" type="submit">ANALIZAR IP</button>
+        </div>
+        <div id="inputHelp" class="input-help">También reconoce una IP incluida dentro de un texto copiado, o clic derecho → "RASTRO IP: analizar" sobre cualquier selección de una página.</div>
+        <label for="caseRefInput" class="case-label">Expediente / referencia (opcional)</label>
+        <input id="caseRefInput" class="case-input" type="text" spellcheck="false" placeholder="Ej.: DIL 1234/2026">
+      </form>
+      <div id="errorBox" class="error" role="alert" hidden></div>
+    </section>
+
+    <section id="loading" class="loading" hidden aria-live="polite">
+      <div class="spinner"></div>
+      <div><strong>CONSULTANDO FUENTES</strong><span id="loadingText">Preparando análisis…</span></div>
+    </section>
+
+    <section id="results" hidden>
+      <div class="casebar">
+        <div><span>OBJETIVO</span><strong id="caseIp">—</strong></div>
+        <div><span>TIPO</span><strong id="caseType">—</strong></div>
+        <div><span>CONSULTA UTC</span><strong id="caseTime">—</strong></div>
+        <div><span>FUENTES</span><strong id="sourceCount">0/5</strong></div>
+      </div>
+
+      <div id="warnings"></div>
+      <div id="infraFlag" class="infra-flag" hidden></div>
+
+      <nav class="tabs" aria-label="Secciones del informe">
+        <button class="tab active" data-tab="summary" type="button">RESUMEN</button>
+        <button class="tab" data-tab="network" type="button">RED Y ASN</button>
+        <button class="tab" data-tab="registration" type="button">REGISTRO</button>
+        <button class="tab" data-tab="pivots" type="button">PIVOTES OSINT</button>
+        <button class="tab" data-tab="sources" type="button">FUENTES</button>
+        <button class="tab" data-tab="history" type="button">HISTORIAL</button>
+      </nav>
+
+      <section id="tab-summary" class="tab-panel active">
+        <div class="metric-grid">
+          <article class="metric"><span>PAÍS / REGIÓN</span><strong id="mLocation">—</strong><small id="mCoords">—</small></article>
+          <article class="metric"><span>OPERADOR / ISP</span><strong id="mIsp">—</strong><small id="mDomain">—</small></article>
+          <article class="metric"><span>ASN / PREFIJO</span><strong id="mAsn">—</strong><small id="mPrefix">—</small></article>
+          <article class="metric"><span>DNS INVERSO (PTR)</span><strong id="mPtr">—</strong><small id="mDnssec">—</small></article>
+        </div>
+        <article class="panel">
+          <div class="panel-title"><h2>VALORACIÓN OPERATIVA</h2><span class="badge neutral">ORIENTATIVA</span></div>
+          <div id="assessment" class="assessment"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-title"><h2>DATOS PRINCIPALES</h2></div>
+          <dl id="mainFacts" class="facts"></dl>
+        </article>
+      </section>
+
+      <section id="tab-network" class="tab-panel">
+        <article class="panel">
+          <div class="panel-title"><h2>ENRUTAMIENTO Y ASIGNACIÓN</h2></div>
+          <dl id="networkFacts" class="facts"></dl>
+        </article>
+        <article class="panel">
+          <div class="panel-title"><h2>CONTACTOS DE ABUSO</h2><span id="abuseBadge" class="badge neutral">SIN VERIFICAR</span></div>
+          <div id="abuseContacts" class="contact-list"></div>
+          <p class="caveat">Los contactos proceden de registros de Internet y pueden estar desactualizados. Verifica antes de remitir una solicitud.</p>
+        </article>
+      </section>
+
+      <section id="tab-registration" class="tab-panel">
+        <article class="panel">
+          <div class="panel-title"><h2>RDAP / WHOIS ESTRUCTURADO</h2><a id="rdapRaw" class="text-link" href="#" target="_blank" rel="noreferrer">ABRIR RESPUESTA</a></div>
+          <dl id="rdapFacts" class="facts"></dl>
+        </article>
+        <article class="panel">
+          <div class="panel-title"><h2>ENTIDADES DEL REGISTRO</h2></div>
+          <div id="entities" class="entity-list"></div>
+        </article>
+      </section>
+
+      <section id="tab-pivots" class="tab-panel">
+        <article class="panel">
+          <div class="panel-title"><h2>CONTRASTE EN FUENTES EXTERNAS</h2><button id="openAllPivotsBtn" class="btn ghost small" type="button">ABRIR TODOS</button></div>
+          <p class="caveat top">Estos accesos no consultan automáticamente servicios de reputación (salvo que el propio destino lo haga con la IP ya en la URL). Algunas plataformas requieren pegar la IP manualmente en su buscador. Valora siempre los resultados y las condiciones de uso de cada fuente.</p>
+          <div id="pivotGrid" class="pivot-grid"></div>
+        </article>
+      </section>
+
+      <section id="tab-sources" class="tab-panel">
+        <article class="panel">
+          <div class="panel-title"><h2>TRAZABILIDAD DE CONSULTAS</h2><button id="retryBtn" class="btn ghost small" type="button">REINTENTAR FALLOS</button></div>
+          <div id="sourceList" class="source-list"></div>
+          <p id="reportHash" class="report-hash">SHA-256: —</p>
+        </article>
+        <article class="panel notice-panel">
+          <div class="panel-title"><h2>LÍMITES DEL RESULTADO</h2></div>
+          <p>La geolocalización de una IP es aproximada y no identifica por sí sola a una persona ni la ubicación física del dispositivo. Una IP puede corresponder a VPN, proxy, CDN, CGNAT, alojamiento, red móvil o infraestructura compartida. Contrasta siempre con registros del proveedor y conserva la fecha/hora y zona horaria del hecho investigado.</p>
+        </article>
+      </section>
+
+      <section id="tab-history" class="tab-panel">
+        <article class="panel">
+          <div class="panel-title"><h2>HISTORIAL DE CONSULTAS DE ESTE NAVEGADOR</h2><button id="clearHistoryBtn" class="btn ghost small" type="button">BORRAR</button></div>
+          <div id="historyList" class="history-list"></div>
+          <p class="caveat top">El historial se guarda solo en este navegador (chrome.storage.local), no se envía a ningún servidor. Útil como registro de continuidad, no sustituye la cadena de custodia formal del expediente.</p>
+        </article>
+      </section>
+
+      <div class="actions">
+        <button id="copyBtn" class="btn secondary" type="button">COPIAR RESUMEN</button>
+        <button id="txtBtn" class="btn secondary" type="button">EXPORTAR TXT</button>
+        <button id="htmlBtn" class="btn secondary" type="button">EXPORTAR HTML</button>
+        <button id="pdfBtn" class="btn secondary" type="button">IMPRIMIR / PDF</button>
+        <button id="newBtn" class="btn ghost" type="button">NUEVA CONSULTA</button>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>Uso de apoyo a la investigación · Verificar antes de concluir</span><strong>Creado por S3GAD3</strong></footer>
+  <script src="popup.js"></script>
+</body>
+</html>
