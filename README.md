@@ -1,70 +1,95 @@
 # RASTRO IP
 
-Extensión de navegador del **Kit RASTRO** para obtener, en una única consulta, información técnica y pivotes OSINT sobre una dirección IPv4 o IPv6.
+![RASTRO IP](assets/rastro-logo.png)
+
+Extensión de navegador del **Kit RASTRO** para obtener, en una sola consulta, información técnica, indicadores de anonimización y pivotes OSINT sobre una dirección IPv4 o IPv6, y generar una **captura alargada lista para pegar en un atestado**.
 
 ## Funciones
 
-- valida IPv4 e IPv6 y reconoce una dirección incluida dentro de texto copiado;
-- **clic derecho → "RASTRO IP: analizar" sobre cualquier texto seleccionado en una página** (IP suelta dentro de un log, un correo, una web) para lanzar el análisis sin copiar/pegar;
-- geolocalización aproximada, ISP, organización y dominio del operador;
-- prefijo anunciado y ASN observados por RIPE RIS;
-- registro RDAP/WHOIS estructurado, rango, estado y entidades;
-- resolución DNS inversa (PTR) mediante DNS-over-HTTPS, incluida la forma IPv6 con IPv4 embebida (`::ffff:a.b.c.d`);
-- contacto de abuso publicado para el recurso;
-- **aviso heurístico** cuando el ISP/organización coincide con nube pública, VPN, proxy, hosting o CDN conocidos — para no atribuir la IP a un usuario final sin más contraste;
-- **campo de expediente/referencia** que se adjunta a cada informe y consulta;
-- **historial local de consultas** (IP, tipo, expediente, hora UTC) para dar continuidad al trabajo entre sesiones;
-- **hash SHA-256 del informe**, calculado en el propio navegador, para poder acreditar que un informe exportado no se ha alterado;
-- pivotes a VirusTotal, AbuseIPDB, Shodan, Censys, GreyNoise, Cisco Talos, RIPEstat, BGP Toolkit, IPinfo, URLScan, Spamhaus, IPQualityScore, Team Cymru, IPcost y el canal de reporte de Shadowserver para fuerzas de seguridad, con un botón para abrirlos todos de una vez;
-- trazabilidad individual de las fuentes consultadas, con tiempos de respuesta y **botón para reintentar solo las que fallaron** sin repetir toda la consulta;
-- atajo de teclado configurable (por defecto `Alt+Shift+R`) para abrir la extensión sin usar el ratón;
-- copia del resumen y exportación del informe en TXT, HTML o impresión/PDF.
+**Entrada**
+- IPv4/IPv6 suelta, dentro de un texto, log o URL, o desactivada (`1[.]2[.]3[.]4`, `hxxp://`).
+- Clic derecho → «RASTRO IP: analizar» sobre cualquier selección. Atajo `Alt+Shift+R`.
+- Expediente/referencia y **fecha y hora del hecho** (zona horaria del navegador, convertida a UTC).
 
-No requiere claves API. La extensión consulta únicamente la IP introducida en IPWhois, RIPEstat, Google Public DNS y el servidor RDAP del registro regional autoritativo (ARIN, RIPE NCC, APNIC, LACNIC o AFRINIC). Los pivotes externos solo se abren cuando el investigador pulsa sobre ellos.
+**Fuentes automáticas (sin claves API, todas en paralelo)**
+
+| Fuente | Aporta |
+|---|---|
+| IPWhois | Geolocalización, ISP, organización, dominio |
+| ipapi.is | VPN, proxy, Tor, centro de datos, red móvil, historial de abuso, ASN, abuso |
+| IPinfo | Contraste de geolocalización, hostname, anycast |
+| RIPEstat (×3) | Prefijo y ASN en RIS, titular del ASN, estado de anuncio, contacto de abuso, RIR |
+| DNS-over-HTTPS (Google, respaldo Cloudflare) | PTR, DNSSEC y confirmación directa FCrDNS |
+| Tor Onionoo | Relés y salidas Tor activos en los últimos 7 días (coincidencia exacta) |
+| RDAP del RIR (bootstrap IANA) | Titular, rango, CIDR, estado, eventos, entidades |
+
+Las IP privadas, CGNAT (100.64/10) y especiales se clasifican localmente y **no se envían a terceros**.
+
+**Análisis**
+- Alertas por niveles (Tor de salida, VPN, proxy, centro de datos, red móvil/CGNAT, discrepancia de país entre proveedores, anycast...).
+- Valoración operativa orientativa, con la recomendación de requerimiento al operador incluyendo la fecha del hecho y la necesidad del puerto de origen cuando procede.
+- Pivotes agrupados (reputación, anonimización, exposición, red/ASN, fuerzas de seguridad) con «abrir grupo». ExoneraTor se abre con la fecha del hecho.
+
+**Exportación**
+- **Ficha resumen para atestado** (por defecto): tarjeta apaisada de 16 × 6,1 cm (menos de ¼ de folio A4) con IP, expediente, fecha del hecho, ISP, ASN, tipo de conexión (residencial, móvil/wireless, business, hosting…), VPN/proxy, Tor, ubicación, prefijo, registro, DNS inverso, indicadores, fuentes y SHA-256. Copiar imagen, PNG (se inserta directamente a 16 cm) o PDF.
+- **Informe completo** (opcional): ficha vertical de una sola columna con el logo, IP, expediente, fecha del hecho, alertas, datos, valoración, fuentes y SHA-256. Se puede **copiar al portapapeles** (Ctrl+V en Word/Writer), **descargar en PNG** o en **PDF** de página única alargada (imagen sin pérdida y texto buscable). Ancho de página completa o columna estrecha.
+- TXT, HTML, JSON (respuestas originales de cada fuente) y copia de texto.
+- SHA-256 del informe y de **cada archivo exportado**, registrado en el historial local (exportable a CSV).
 
 ## Instalación en Chrome o Edge
 
-1. Descomprime el archivo ZIP.
-2. Abre `chrome://extensions` en Chrome o `edge://extensions` en Edge.
-3. Activa **Modo de desarrollador**.
-4. Pulsa **Cargar descomprimida**.
-5. Selecciona la carpeta `RASTRO-IP-v0.3.0`.
-6. Fija **RASTRO IP** en la barra del navegador.
+1. Descomprime el ZIP.
+2. Abre `chrome://extensions` o `edge://extensions` y activa **Modo de desarrollador**.
+3. Pulsa **Cargar descomprimida** y selecciona la carpeta `RASTRO-IP-v0.4.1`.
+4. Fija **RASTRO IP** en la barra. Requiere Chrome/Edge 116 o superior.
 
-## Uso
+Si actualizas desde la 0.3.0, elimina la versión anterior o pulsa «Actualizar» en la tarjeta de la extensión: el manifiesto pide permisos nuevos para las fuentes añadidas.
 
-1. Abre la extensión, o selecciona una IP en cualquier página y usa el menú contextual.
-2. Introduce la IPv4 o IPv6 (o pulsa **Pegar**), y opcionalmente el expediente/referencia del caso.
-3. Revisa las pestañas Resumen, Red y ASN, Registro, Pivotes OSINT, Fuentes e Historial.
-4. Exporta el resultado (TXT, HTML o PDF vía impresión) si necesitas incorporarlo a una nota de investigación. El hash SHA-256 permite acreditar posteriormente que el archivo no se modificó.
+## Uso para un atestado
 
-## Permisos y por qué se piden
+1. Introduce la IP, el expediente y la fecha/hora del hecho. Pulsa **ANALIZAR**.
+2. Revisa alertas y pestañas. Si alguna fuente falló, **Fuentes → Reintentar fallos**.
+3. Pulsa **CAPTURA PARA ATESTADO**, elige el ancho y qué bloques incluir, y **COPIAR IMAGEN** (pegar directamente) o **DESCARGAR PNG/PDF**.
+4. Anota en la diligencia el SHA-256 del archivo que aparece al exportar, si necesitas acreditar su integridad.
+
+## Permisos
 
 | Permiso | Motivo |
 |---|---|
-| `storage` | Guardar la última IP, el expediente y el historial local. Nada sale del navegador salvo hacia las fuentes OSINT consultadas. |
-| `clipboardRead` | Botón "Pegar" para analizar una IP copiada de otra herramienta. |
-| `contextMenus` | Menú "Analizar" al seleccionar texto en cualquier página. |
-| `host_permissions` | Limitado a las 8 fuentes OSINT usadas (IPWhois, RIPEstat, Google DoH y los 5 RDAP regionales). Ninguna otra red recibe la IP investigada. |
+| `storage` | Última IP, expediente, historial local y caché del bootstrap RDAP. |
+| `clipboardRead` / `clipboardWrite` | Botón «Pegar» y copia de la captura/texto al portapapeles. |
+| `contextMenus` | Menú «Analizar» sobre texto seleccionado. |
+| `host_permissions` | Limitado a las fuentes de la tabla anterior, el bootstrap de IANA y los cinco RDAP regionales (más rdap.org como respaldo). |
 
 ## Advertencias operativas
 
-La geolocalización por IP es aproximada. Una IP no identifica por sí sola a una persona, un domicilio ni un dispositivo. Puede corresponder a VPN, proxy, CDN, CGNAT, alojamiento, red móvil o infraestructura compartida — la extensión marca heurísticamente los casos más evidentes, pero esa marca tampoco es prueba. Para atribución deben solicitarse al proveedor los registros de asignación con IP, fecha, hora exacta, zona horaria y, cuando sea necesario, puerto de origen.
+La geolocalización por IP es aproximada. Una IP no identifica por sí sola a una persona, un domicilio ni un dispositivo, y puede corresponder a VPN, proxy, CDN, CGNAT, alojamiento, red móvil o infraestructura compartida. Los indicadores de anonimización proceden de terceros y son orientativos. Para atribución deben solicitarse al operador los registros de asignación con IP, fecha, hora exacta, zona horaria y, cuando sea necesario, puerto de origen. Onionoo solo cubre los últimos 7 días: para fechas anteriores usa ExoneraTor.
 
-Los contactos de abuso y datos registrales pueden estar desactualizados. Deben verificarse antes de una comunicación formal. Respeta las condiciones de uso de cada fuente externa. El historial y el hash del informe son una ayuda de continuidad operativa, no sustituyen la cadena de custodia formal exigida por el procedimiento correspondiente.
+Los contactos de abuso y datos registrales pueden estar desactualizados. El historial y los hashes son una ayuda de continuidad, no sustituyen la cadena de custodia formal exigida por el procedimiento. Respeta las condiciones de uso de cada fuente (ipapi.is permite unas 1.000 consultas diarias anónimas; IPinfo y otras aplican sus propios límites).
 
 ## Privacidad
 
-No existe servidor propio de RASTRO IP ni telemetría. La IP consultada se transmite directamente a las fuentes indicadas para obtener el resultado. La última IP, el expediente y el historial se conservan localmente en el navegador (`chrome.storage.local`) para facilitar la continuidad del trabajo, y pueden borrarse en cualquier momento desde la pestaña Historial o desinstalando la extensión.
+No hay servidor propio ni telemetría. La IP consultada se envía directamente a las fuentes indicadas, sin cookies. Historial y preferencias se guardan en `chrome.storage.local` y pueden borrarse desde la pestaña Historial.
+
+## Estructura
+
+```
+manifest.json  background.js  popup.html  popup.css  popup.js
+lib/ip.js        validación, extracción, clasificación de rangos
+lib/sources.js   consultas paralelas, DoH con respaldo, bootstrap RDAP
+lib/model.js     modelo normalizado, alertas, valoración y texto canónico
+lib/pivots.js    pivotes externos
+lib/capture.js   ficha alargada en canvas
+lib/pdf.js       PDF mínimo sin dependencias
+assets/ icons/ fonts/
+```
+
+JavaScript plano, sin build ni dependencias. Tipografías bajo SIL OFL 1.1 (`fonts/OFL-LICENSE.txt`).
 
 ## Licencia
 
 MIT. Consulta [LICENSE](LICENSE).
 
-## Desarrollo y contribuciones
-
-Este repositorio está pensado para publicarse en GitHub tal cual: `manifest.json`, `background.js`, `popup.html/css/js`, `assets/`, `icons/`, `README.md`, `LICENSE` y `CHANGELOG.md` en la raíz. No requiere paso de build ni dependencias (`npm install`, bundlers, etc.): es JavaScript plano cargable directamente como extensión descomprimida. Los issues y pull requests son bienvenidos; conserva el estilo sin dependencias externas y el idioma español de la interfaz.
-
 ---
 
-Creado por **S3GAD3**. Ver [CHANGELOG.md](CHANGELOG.md) para el historial de versiones.
+Creado por **S3GAD3**. Ver [CHANGELOG.md](CHANGELOG.md).
