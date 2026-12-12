@@ -1,6 +1,6 @@
 # RASTRO IP
 
-![RASTRO IP](assets/rastro-logo.png)
+
 
 Extensión de navegador del **Kit RASTRO** para obtener, en una sola consulta, información técnica, indicadores de anonimización y pivotes OSINT sobre una dirección IPv4 o IPv6, y generar una **captura alargada lista para pegar en un atestado**.
 
