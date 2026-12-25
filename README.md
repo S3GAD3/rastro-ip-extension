@@ -40,7 +40,7 @@ Las IP privadas, CGNAT (100.64/10) y especiales se clasifican localmente y **no 
 
 1. Descomprime el ZIP.
 2. Abre `chrome://extensions` o `edge://extensions` y activa **Modo de desarrollador**.
-3. Pulsa **Cargar descomprimida** y selecciona la carpeta `RASTRO-IP-v0.4.1`.
+3. Pulsa **Cargar descomprimida** y selecciona la carpeta `RASTRO-IP-v0.4.2`.
 4. Fija **RASTRO IP** en la barra. Requiere Chrome/Edge 116 o superior.
 
 Si actualizas desde la 0.3.0, elimina la versión anterior o pulsa «Actualizar» en la tarjeta de la extensión: el manifiesto pide permisos nuevos para las fuentes añadidas.
@@ -53,7 +53,7 @@ Si actualizas desde la 0.3.0, elimina la versión anterior o pulsa «Actualizar�
 
 1. Introduce la IP, la referencia del caso y la fecha y hora de referencia. Pulsa **ANALIZAR**.
 2. Revisa alertas y pestañas. Si alguna fuente falló, **Fuentes → Reintentar fallos**.
-3. Pulsa **CAPTURA PARA ATESTADO** (así se llama hoy el botón), elige el ancho y qué bloques incluir, y **COPIAR IMAGEN** (pegar directamente) o **DESCARGAR PNG/PDF**.
+3. Pulsa **CAPTURA PARA INFORME**, elige el ancho y qué bloques incluir, y **COPIAR IMAGEN** (pegar directamente) o **DESCARGAR PNG/PDF**.
 4. Anota en tu informe el SHA-256 del archivo que aparece al exportar, si necesitas acreditar su integridad.
 
 ## Permisos

@@ -1,38 +1,29 @@
 {
   "manifest_version": 3,
   "name": "RASTRO IP",
-  "version": "0.3.0",
-  "description": "Investigación OSINT de direcciones IPv4 e IPv6 con datos de red, registro, DNS, cadena de custodia básica y pivotes de contraste.",
+  "version": "0.4.2",
+  "description": "Investigación OSINT de direcciones IPv4/IPv6: red, ASN, RDAP, DNS, VPN/proxy/Tor, pivotes y captura alargada PNG/PDF para informe.",
   "action": {
     "default_title": "RASTRO IP",
     "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "32": "icons/icon32.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
-    }
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
   },
-  "icons": {
-    "16": "icons/icon16.png",
-    "32": "icons/icon32.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  },
-  "background": {
-    "service_worker": "background.js"
-  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
   "commands": {
-    "_execute_action": {
-      "suggested_key": { "default": "Alt+Shift+R" },
-      "description": "Abrir RASTRO IP"
-    }
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+R" }, "description": "Abrir RASTRO IP" }
   },
-  "permissions": ["storage", "clipboardRead", "contextMenus"],
+  "permissions": ["storage", "clipboardRead", "clipboardWrite", "contextMenus"],
   "host_permissions": [
     "https://ipwho.is/*",
+    "https://api.ipapi.is/*",
+    "https://ipinfo.io/*",
     "https://stat.ripe.net/*",
     "https://dns.google/*",
+    "https://cloudflare-dns.com/*",
+    "https://onionoo.torproject.org/*",
+    "https://data.iana.org/*",
+    "https://rdap.org/*",
     "https://rdap.arin.net/*",
     "https://rdap.db.ripe.net/*",
     "https://rdap.apnic.net/*",
@@ -40,6 +31,7 @@
     "https://rdap.afrinic.net/*"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'"
-  }
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  },
+  "minimum_chrome_version": "116"
 }
